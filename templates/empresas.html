@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Empresas Autorizadas — RCD Barranquilla{% endblock %}
+
+{% block head %}
+<style>
+    #companies-map { height: 440px; border-radius: 0 0 var(--radius) var(--radius); }
+    .emp-card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        transition: box-shadow .15s;
+    }
+    .emp-card:hover { box-shadow: var(--shadow-lg); }
+    .emp-card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+    .emp-number {
+        width: 40px; height: 40px; border-radius: var(--radius-sm);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem; font-weight: 600; color: #fff; flex-shrink: 0;
+    }
+    .emp-card-name { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: .2rem; }
+    .emp-detail { font-size: .85rem; color: var(--text-muted); margin-bottom: .5rem; line-height: 1.4; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Empresas Autorizadas</h1>
+    <p>Directorio de empresas certificadas para el manejo de RCD</p>
+</div>
+
+<div class="card" style="margin-bottom:2.5rem;overflow:hidden;">
+    <div class="card-header">
+        <span class="card-title">🗺️ Mapa de Empresas</span>
+        <span style="font-size:.75rem;color:var(--text-muted);">Selecciona un marcador</span>
+    </div>
+    <div id="companies-map"></div>
+</div>
+
+{% set colors   = ['#000000', '#333333', '#555555', '#777777'] %}
+<div class="grid-2">
+{% for emp in empresas %}
+<div class="emp-card">
+    <div class="emp-card-header">
+        <div class="emp-number" style="background:{{ colors[loop.index0] }};">{{ loop.index }}</div>
+        <div>
+            <div class="emp-card-name">{{ emp.nombre }}</div>
+            <span class="badge badge-active">Autorizada</span>
+        </div>
+    </div>
+
+    <div class="emp-detail"><strong>Dirección:</strong> {{ emp.direccion }}</div>
+    <div class="emp-detail"><strong>Teléfono:</strong> {{ emp.telefono }}</div>
+    <div class="emp-detail" style="margin-bottom:1.5rem;">
+        <strong>Web:</strong> 
+        <a href="{{ emp.link }}" target="_blank" style="color:var(--text);font-weight:500;word-break:break-all;">{{ emp.link }}</a>
+    </div>
+
+    <a href="{{ emp.link }}" target="_blank" class="btn btn-outline btn-full">
+        Portal de solicitud
+    </a>
+</div>
+{% endfor %}
+</div>
+
+<script>
+var empresas = {{ empresas | tojson }};
+var colors   = ['#000000','#333333','#555555','#777777'];
+
+function initMap() {
+    const barranquilla = { lat: 10.87, lng: -74.84 };
+    const map = new google.maps.Map(document.getElementById("companies-map"), {
+        zoom: 10,
+        center: barranquilla,
+        mapTypeControl: false,
+        streetViewControl: false,
+    });
+
+    const bounds = new google.maps.LatLngBounds();
+
+    empresas.forEach(function(emp, i) {
+        const empPos = { lat: emp.lat, lng: emp.lng };
+        const empMarker = new google.maps.Marker({
+            position: empPos,
+            map: map,
+            title: emp.nombre,
+            label: { text: (i+1).toString(), color: "white", fontSize: "12px", fontWeight: "bold" },
+            icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                fillColor: colors[i],
+                fillOpacity: 1,
+                strokeColor: "white",
+                strokeWeight: 2,
+                scale: 14
+            }
+        });
+
+        var popup = '<b>' + emp.nombre + '</b>'
+            + '<br><small>📍 ' + emp.direccion + '</small>'
+            + '<br><a href="' + emp.link + '" target="_blank" style="color:var(--primary);font-weight:500;font-size:.8rem;display:block;margin-top:.5rem;">Solicitar recolección</a>';
+        
+        const empInfo = new google.maps.InfoWindow({ content: popup });
+        empMarker.addListener('click', () => { empInfo.open(map, empMarker); });
+
+        bounds.extend(empPos);
+    });
+
+    map.fitBounds(bounds);
+}
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDXNqHfdMzZpczxwwwh9_E_-biPsvg8USA&callback=initMap"></script>
+{% endblock %}

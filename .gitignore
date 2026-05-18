@@ -1,0 +1,5 @@
+venv/
+__pycache__/
+rcd.db
+static/uploads/
+.env

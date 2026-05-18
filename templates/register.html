@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Registrarse — RCD Barranquilla{% endblock %}
+
+{% block head %}
+<style>
+    .register-wrap { max-width: 580px; margin: 0 auto; }
+    .form-row      { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .empresa-section { display: none; }
+    .empresa-section.show { display: block; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-wrap">
+    <div class="page-header" style="text-align: center;">
+        <h1>Crear cuenta</h1>
+        <p>Regístrate para gestionar tus residuos</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form action="{{ url_for('register') }}" method="POST" id="reg-form">
+                <div class="form-group">
+                    <label>¿Cómo te identificas?</label>
+                    <div class="type-tabs">
+                        <label class="type-tab">
+                            <input type="radio" name="tipo" value="persona" checked>
+                            <div class="type-tab-icon">👤</div>
+                            <div class="type-tab-label">Persona Natural</div>
+                        </label>
+                        <label class="type-tab">
+                            <input type="radio" name="tipo" value="empresa">
+                            <div class="type-tab-icon">🏢</div>
+                            <div class="type-tab-label">Empresa</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre completo</label>
+                    <input type="text" name="nombre" required>
+                </div>
+
+                <div class="empresa-section" id="empresa-section">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Razón social</label>
+                            <input type="text" name="nombre_empresa" id="nombre_empresa">
+                        </div>
+                        <div class="form-group">
+                            <label>Sector</label>
+                            <select name="sector">
+                                <option value="">Seleccionar...</option>
+                                <option value="Construcción">Construcción</option>
+                                <option value="Demolición">Demolición</option>
+                                <option value="Remodelación">Remodelación</option>
+                                <option value="Infraestructura">Infraestructura</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Dirección</label>
+                    <input type="text" name="direccion" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" name="telefono" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Correo electrónico</label>
+                        <input type="email" name="email" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" name="password" required minlength="8">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:1rem;">✅ Registrarme</button>
+                <p style="text-align:center;margin-top:1.5rem;font-size:.85rem;color:var(--text-muted);">
+                    ¿Ya tienes cuenta? <a href="{{ url_for('index') }}" style="color:var(--text);font-weight:500;">Inicia sesión</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('input[name="tipo"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        var sec = document.getElementById('empresa-section');
+        var ne  = document.getElementById('nombre_empresa');
+        if (this.value === 'empresa') {
+            sec.classList.add('show');
+            ne.required = true;
+        } else {
+            sec.classList.remove('show');
+            ne.required = false;
+        }
+    });
+});
+</script>
+{% endblock %}

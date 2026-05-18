@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block title %}Reporte #{{ ticket.id }} — RCD Barranquilla{% endblock %}
+
+{% block head %}
+<style>
+    .detail-layout { display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; align-items: start; }
+    #detail-map { height: 560px; border-radius: 0 0 var(--radius) var(--radius); }
+
+    .emp-btn {
+        width: 100%; text-align: left;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all .15s;
+        margin-bottom: .6rem;
+        display: block;
+    }
+    .emp-btn:hover  { border-color: var(--text-muted); }
+    .emp-btn.active { border-color: var(--primary); background: var(--surface-2); }
+
+    .emp-num {
+        width: 24px; height: 24px; border-radius: var(--radius-sm);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .75rem; font-weight: 600; color: #fff;
+        margin-right: .6rem; flex-shrink: 0;
+    }
+    .emp-name  { font-size: .9rem; font-weight: 600; color: var(--text); }
+    .emp-dist  { font-size: .75rem; font-weight: 500; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: .2rem .5rem; border-radius: 100px; }
+    .emp-phone { font-size: .8rem; color: var(--text-muted); margin-top: .4rem; }
+
+    .selected-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 1.2rem;
+        margin-top: 1.5rem;
+    }
+    .selected-box-title { font-size: .75rem; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: .4px; margin-bottom: .8rem; }
+
+    @media (max-width: 900px) {
+        .detail-layout { grid-template-columns: 1fr; }
+        #detail-map { height: 380px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:1100px;margin:0 auto;">
+    <a href="{{ url_for('dashboard') }}" class="back-link">Volver</a>
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+        <div>
+            <div style="font-size:.75rem;font-weight:600;color:var(--text-muted);letter-spacing:.4px;text-transform:uppercase;margin-bottom:.3rem;">Reporte #{{ ticket.id }}</div>
+            <h1 style="font-size:1.8rem;font-weight:600;letter-spacing:-.5px;">{{ ticket.material }}</h1>
+            <p style="color:var(--text-muted);font-size:.9rem;margin-top:.2rem;">Creado el {{ ticket.fecha[:10] }}</p>
+        </div>
+        <span class="badge {{ 'badge-completed' if ticket.empresa_seleccionada else 'badge-pending' }}" style="padding:.5rem 1rem;">
+            {{ 'Asignado' if ticket.empresa_seleccionada else 'Pendiente' }}
+        </span>
+    </div>
+
+    <div class="detail-layout">
+        <div>
+            <div class="card" style="margin-bottom:1.5rem;">
+                <div class="card-header"><span class="card-title">Datos del Escombro</span></div>
+                <div style="padding:0 1.4rem;">
+                    <div class="info-row">
+                        <span class="info-label">Material</span>
+                        <span class="info-value">{{ ticket.material }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Cantidad</span>
+                        <span class="info-value">{{ ticket.cantidad }} {{ ticket.unidad }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Almacenado</span>
+                        <span class="info-value">{{ ticket.almacenamiento }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Dirección</span>
+                        <span class="info-value">{{ ticket.direccion_escombro }}</span>
+                    </div>
+
+                    {% if ticket.foto %}
+                    <div class="info-row" style="flex-direction: column; gap: .5rem; border-bottom: none; padding-bottom: 0; padding-top: 1rem;">
+                        <span class="info-label">Evidencia Fotográfica</span>
+                        <div style="border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); margin-top: .2rem; margin-bottom: 1rem;">
+                            <img src="{{ url_for('static', filename='uploads/' + ticket.foto) }}" alt="Foto del escombro" style="width: 100%; height: auto; display: block; max-height: 400px; object-fit: cover;">
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><span class="card-title">Selección de Empresa</span></div>
+                <div class="card-body">
+                    {% set colors = ['#000', '#333', '#555', '#777'] %}
+                    {% for emp in empresas %}
+                    <form action="{{ url_for('select_empresa', ticket_id=ticket.id) }}" method="POST" style="margin:0;">
+                        <input type="hidden" name="empresa_id" value="{{ emp.id }}">
+                        <button type="submit" class="emp-btn {{ 'active' if ticket.empresa_seleccionada == emp.nombre }}">
+                            <div style="display:flex;align-items:center;justify-content:space-between;">
+                                <div style="display:flex;align-items:center;">
+                                    <span class="emp-num" style="background:{{ colors[loop.index0] }}">{{ loop.index }}</span>
+                                    <span class="emp-name">{{ emp.nombre }}</span>
+                                </div>
+                                {% if emp.distancia_km is not none %}
+                                <span class="emp-dist">{{ emp.distancia_km }} km</span>
+                                {% endif %}
+                            </div>
+                            <div class="emp-phone">Tel: {{ emp.telefono }}</div>
+                        </button>
+                    </form>
+                    {% endfor %}
+
+                    {% if empresa_seleccionada %}
+                    <div class="selected-box">
+                        <div class="selected-box-title">Empresa Seleccionada</div>
+                        <div style="font-weight:600;color:var(--text);margin-bottom:.5rem;">{{ empresa_seleccionada.nombre }}</div>
+                        <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:.3rem;">{{ empresa_seleccionada.direccion }}</div>
+                        <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem;">{{ empresa_seleccionada.telefono }}</div>
+                        <a href="{{ empresa_seleccionada.link }}" target="_blank" class="btn btn-outline btn-full">
+                            Portal de solicitud
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+            <div class="card-header">
+                <span class="card-title">🗺️ Mapa de Ubicación</span>
+            </div>
+            <div id="detail-map"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+var TICKET_LAT = {{ ticket.lat if ticket.lat else 10.9639 }};
+var TICKET_LNG = {{ ticket.lng if ticket.lng else -74.7964 }};
+var HAS_LOC    = {{ 'true' if ticket.lat else 'false' }};
+var EMPRESAS   = {{ empresas | tojson }};
+var COLORS     = ['#000000','#333333','#555555','#777777'];
+
+function initMap() {
+    const centerPos = { lat: TICKET_LAT, lng: TICKET_LNG };
+    const map = new google.maps.Map(document.getElementById("detail-map"), {
+        zoom: 11,
+        center: centerPos,
+        mapTypeControl: false,
+        streetViewControl: false,
+    });
+
+    const bounds = new google.maps.LatLngBounds();
+
+    if (HAS_LOC) {
+        const ticketMarker = new google.maps.Marker({
+            position: centerPos,
+            map: map,
+            title: "Tu Escombro"
+        });
+        
+        const ticketInfo = new google.maps.InfoWindow({
+            content: '<b>🏗️ Tu Escombro</b><br><small>{{ ticket.direccion_escombro }}</small>'
+        });
+        ticketMarker.addListener('click', () => { ticketInfo.open(map, ticketMarker); });
+        bounds.extend(centerPos);
+    }
+
+    EMPRESAS.forEach(function(emp, i) {
+        const empPos = { lat: emp.lat, lng: emp.lng };
+        const empMarker = new google.maps.Marker({
+            position: empPos,
+            map: map,
+            title: emp.nombre,
+            label: { text: (i+1).toString(), color: "white", fontSize: "12px", fontWeight: "bold" },
+            icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                fillColor: COLORS[i],
+                fillOpacity: 1,
+                strokeColor: "white",
+                strokeWeight: 2,
+                scale: 12
+            }
+        });
+
+        var popup = '<b>' + emp.nombre + '</b>'
+            + (emp.distancia_km ? '<br><small>' + emp.distancia_km + ' km de distancia</small>' : '')
+            + '<br><a href="' + emp.link + '" target="_blank" style="color:var(--text);font-weight:500;font-size:.8rem;display:block;margin-top:.4rem;">Portal de solicitud</a>';
+        
+        const empInfo = new google.maps.InfoWindow({ content: popup });
+        empMarker.addListener('click', () => { empInfo.open(map, empMarker); });
+        
+        bounds.extend(empPos);
+    });
+
+    if (HAS_LOC || EMPRESAS.length > 0) {
+        map.fitBounds(bounds);
+    }
+}
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDXNqHfdMzZpczxwwwh9_E_-biPsvg8USA&callback=initMap"></script>
+{% endblock %}

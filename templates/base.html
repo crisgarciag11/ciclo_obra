@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RCD Barranquilla{% endblock %}</title>
+
+
+    <style>
+        :root {
+            /* Black & White / Grayscale Palette */
+            --primary:        #000000;
+            --primary-light:  #333333;
+            --primary-dark:   #000000;
+            --accent:         #555555;
+            --accent-hover:   #333333;
+            --accent-light:   #F5F5F7;
+            --bg:             #F5F5F7;
+            --surface:        #FFFFFF;
+            --surface-2:      #E5E5EA;
+            --text:           #1D1D1F;
+            --text-muted:     #86868B;
+            --border:         #D2D2D7;
+            --success:        #000000;
+            --danger:         #333333;
+            --shadow:         0 1px 3px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.03);
+            --shadow-lg:      0 4px 8px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.08);
+            --radius:         12px;
+            --radius-sm:      8px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── NAVBAR ──────────────────────────────────────────── */
+        nav {
+            background: var(--surface);
+            height: 60px;
+            padding: 0 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .nav-logo {
+            width: 32px; height: 32px;
+            background: var(--primary);
+            border-radius: var(--radius-sm);
+        }
+        .nav-brand-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: -0.3px;
+        }
+        .nav-links { display: flex; align-items: center; gap: .5rem; list-style: none; }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 500;
+            padding: .45rem .875rem;
+            border-radius: var(--radius-sm);
+            transition: all .15s;
+            white-space: nowrap;
+        }
+        .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+        .nav-cta {
+            background: var(--primary) !important;
+            color: #fff !important;
+            font-weight: 500 !important;
+        }
+        .nav-cta:hover { background: var(--primary-light) !important; }
+
+        /* ── MAIN CONTENT ─────────────────────────────────────── */
+        main { flex: 1; padding: 2rem 1.75rem; max-width: 1220px; margin: 0 auto; width: 100%; }
+
+        /* ── FLASH ALERTS ─────────────────────────────────────── */
+        .flash-wrap { margin-bottom: 1.25rem; }
+        .flash {
+            display: flex; align-items: center; gap: .6rem;
+            padding: .8rem 1.1rem;
+            border-radius: var(--radius-sm);
+            font-size: .85rem;
+            font-weight: 500;
+            margin-bottom: .4rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            box-shadow: var(--shadow);
+        }
+
+        /* ── CARDS ────────────────────────────────────────────── */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .card-header {
+            padding: 1.1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .card-title { font-size: .95rem; font-weight: 600; color: var(--text); }
+        .card-body  { padding: 1.4rem; }
+
+        /* ── BUTTONS ──────────────────────────────────────────── */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+            padding: .6rem 1.2rem;
+            border-radius: var(--radius-sm);
+            font-size: .85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all .15s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-accent  { background: var(--accent); color: #fff; }
+        .btn-accent:hover  { background: var(--accent-hover); }
+        .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+        .btn-outline:hover { background: var(--surface-2); border-color: var(--primary); }
+        .btn-ghost   { background: transparent; color: var(--text-muted); }
+        .btn-ghost:hover   { background: var(--surface-2); color: var(--text); }
+        .btn-sm  { padding: .35rem .7rem; font-size: .75rem; }
+        .btn-lg  { padding: .85rem 1.6rem; font-size: .95rem; }
+        .btn-full { width: 100%; }
+        .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+        /* ── FORMS ────────────────────────────────────────────── */
+        .form-group { margin-bottom: 1.15rem; }
+        label {
+            display: block;
+            font-size: .75rem; font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: .45rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: .7rem .95rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: .9rem;
+            color: var(--text);
+            background: var(--surface);
+            transition: border-color .15s;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        input[readonly] { background: var(--surface-2); color: var(--text-muted); }
+        textarea { resize: vertical; min-height: 80px; }
+
+        /* ── BADGES ───────────────────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: .25rem .65rem;
+            border-radius: 100px;
+            font-size: .7rem; font-weight: 600;
+            letter-spacing: .3px; text-transform: uppercase;
+            border: 1px solid var(--border);
+        }
+        .badge-pending   { background: var(--surface); color: var(--text-muted); }
+        .badge-completed { background: var(--primary); color: var(--surface); border-color: var(--primary); }
+        .badge-active    { background: var(--surface-2); color: var(--text); }
+
+        /* ── PAGE HEADER ──────────────────────────────────────── */
+        .page-header { margin-bottom: 2rem; }
+        .page-header h1 {
+            font-size: 1.8rem; font-weight: 600;
+            color: var(--text); letter-spacing: -0.5px;
+        }
+        .page-header p { color: var(--text-muted); font-size: .9rem; margin-top: .3rem; }
+
+        /* ── GRIDS ────────────────────────────────────────────── */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr;         gap: 1.25rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr;     gap: 1.25rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4,1fr);   gap: 1.25rem; }
+
+        /* ── STAT CARD ────────────────────────────────────────── */
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.4rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .stat-value { font-size: 1.9rem; font-weight: 600; color: var(--text); letter-spacing: -1px; }
+        .stat-label { font-size: .72rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-top: .2rem; }
+
+        /* ── TICKET CARD ──────────────────────────────────────── */
+        .ticket-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 1.25rem;
+            transition: box-shadow .15s, border-color .15s;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+        .ticket-card:hover { box-shadow: var(--shadow-lg); border-color: var(--text-muted); }
+        .ticket-id      { font-size: .7rem; font-weight: 600; color: var(--text-muted); letter-spacing: .4px; text-transform: uppercase; }
+        .ticket-material{ font-size: 1rem; font-weight: 600; margin: .4rem 0; color: var(--text); }
+        .ticket-meta    { font-size: .8rem; color: var(--text-muted); display: flex; align-items: center; gap: .4rem; margin-top: .3rem; }
+
+        /* ── DIVIDER ──────────────────────────────────────────── */
+        hr.divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+        /* ── EMPTY STATE ──────────────────────────────────────── */
+        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+        .empty-state h3 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: .5rem; }
+        .empty-state p  { font-size: .85rem; max-width: 280px; margin: 0 auto 1.25rem; line-height: 1.5; }
+
+        /* ── TYPE SELECTOR ────────────────────────────────────── */
+        .type-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.15rem; }
+        .type-tab {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all .15s;
+            background: var(--surface);
+            user-select: none;
+        }
+        .type-tab:has(input:checked) { border-color: var(--primary); background: var(--bg); }
+        .type-tab input { display: none; }
+        .type-tab-icon  { font-size: 1.4rem; margin-bottom: .3rem; }
+        .type-tab-label { font-size: .85rem; font-weight: 500; color: var(--text); }
+
+        /* ── INFO ROW ─────────────────────────────────────────── */
+        .info-row {
+            display: flex; gap: .75rem;
+            padding: .8rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { font-size: .75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; min-width: 110px; padding-top: 2px; flex-shrink: 0; }
+        .info-value { font-size: .9rem; color: var(--text); font-weight: 400; }
+
+        /* ── LOADING SPINNER ──────────────────────────────────── */
+        .spinner {
+            display: inline-block;
+            width: 15px; height: 15px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .55s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── BACK LINK ────────────────────────────────────────── */
+        .back-link {
+            display: inline-flex; align-items: center; gap: .4rem;
+            color: var(--text-muted); text-decoration: none;
+            font-size: .85rem; font-weight: 500;
+            margin-bottom: 1.5rem;
+            transition: color .15s;
+        }
+        .back-link:hover { color: var(--text); }
+
+        /* ── FOOTER ───────────────────────────────────────────── */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            text-align: center;
+            padding: 1.5rem;
+            font-size: .75rem;
+            margin-top: auto;
+        }
+
+        /* ── RESPONSIVE ───────────────────────────────────────── */
+        @media (max-width: 800px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            main { padding: 1.5rem 1rem; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+{% if session.user_id %}
+<nav>
+    <a href="{{ url_for('dashboard') }}" class="nav-brand">
+        <div class="nav-logo"></div>
+        <div>
+            <span class="nav-brand-name">RCD Barranquilla</span>
+        </div>
+    </a>
+    <ul class="nav-links">
+        <li><a href="{{ url_for('dashboard') }}">Mis Reportes</a></li>
+        <li><a href="{{ url_for('empresas') }}">Empresas</a></li>
+        <li><a href="{{ url_for('new_ticket') }}" class="nav-cta">Nuevo Reporte</a></li>
+        <li><a href="{{ url_for('logout') }}">Salir ({{ session.user_nombre.split()[0] }})</a></li>
+    </ul>
+</nav>
+{% endif %}
+
+<main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+        {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">
+            {{ msg }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <p>RCD Barranquilla © 2025 — Gestión en escala de grises.</p>
+</footer>
+</body>
+</html>

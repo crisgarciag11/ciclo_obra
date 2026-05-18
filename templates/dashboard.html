@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Mis Reportes — RCD Barranquilla{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+    <div class="page-header" style="margin-bottom:0;">
+        <h1>Mis Reportes</h1>
+        <p>Historial de residuos de construcción y demolición</p>
+    </div>
+    <a href="{{ url_for('new_ticket') }}" class="btn btn-primary btn-lg">Nuevo Reporte</a>
+</div>
+
+<div class="grid-4" style="margin-bottom:2rem;">
+    <div class="stat-card">
+        <div class="stat-value">{{ tickets|length }}</div>
+        <div class="stat-label">Total Reportes</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">
+            {% set pending = namespace(count=0) %}
+            {% for t in tickets %}{% if not t.empresa_seleccionada %}{% set pending.count = pending.count + 1 %}{% endif %}{% endfor %}
+            {{ pending.count }}
+        </div>
+        <div class="stat-label">Sin empresa</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">
+            {% set assigned = namespace(count=0) %}
+            {% for t in tickets %}{% if t.empresa_seleccionada %}{% set assigned.count = assigned.count + 1 %}{% endif %}{% endfor %}
+            {{ assigned.count }}
+        </div>
+        <div class="stat-label">Con empresa</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">
+            {% set total_kg = namespace(v=0) %}
+            {% for t in tickets %}
+                {% if t.unidad == 'kg'  %}{% set total_kg.v = total_kg.v + t.cantidad %}{% endif %}
+                {% if t.unidad == 'ton' %}{% set total_kg.v = total_kg.v + t.cantidad * 1000 %}{% endif %}
+            {% endfor %}
+            {% if total_kg.v >= 1000 %}{{ "%.1f"|format(total_kg.v/1000) }} t{% else %}{{ "%.0f"|format(total_kg.v) }} kg{% endif %}
+        </div>
+        <div class="stat-label">Total Reportado</div>
+    </div>
+</div>
+
+{% if tickets %}
+<div class="grid-3">
+    {% for t in tickets %}
+    <a href="{{ url_for('ticket_detail', ticket_id=t.id) }}" class="ticket-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.8rem;">
+            <span class="ticket-id">Reporte #{{ t.id }}</span>
+            <span class="badge {{ 'badge-completed' if t.empresa_seleccionada else 'badge-pending' }}">
+                {{ 'Asignado' if t.empresa_seleccionada else 'Pendiente' }}
+            </span>
+        </div>
+        <div class="ticket-material">{{ t.material }}</div>
+        <div class="ticket-meta">📦 {{ t.cantidad }} {{ t.unidad }}</div>
+        <div class="ticket-meta">🏗️ {{ t.almacenamiento }}</div>
+        <div class="ticket-meta" style="margin-top:.3rem;">
+            📍 {{ t.direccion_escombro[:50] }}{% if t.direccion_escombro|length > 50 %}...{% endif %}
+        </div>
+        <div class="ticket-meta" style="margin-top:.6rem;font-size:.75rem;color:var(--border);">
+            🗓️ {{ t.fecha[:10] }}
+        </div>
+        {% if t.empresa_seleccionada %}
+        <div class="ticket-meta" style="margin-top:.5rem;color:var(--primary);font-weight:600;">
+            🏭 {{ t.empresa_seleccionada }}
+        </div>
+        {% endif %}
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>Sin reportes aún</h3>
+        <p>Crea tu primer reporte para registrar tus escombros.</p>
+        <a href="{{ url_for('new_ticket') }}" class="btn btn-outline btn-lg">Crear primer reporte</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
